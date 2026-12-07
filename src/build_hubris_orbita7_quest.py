@@ -762,7 +762,7 @@ def extract_orbita7_templates() -> dict[str, tuple[int, int, int, bytes] | bytes
         (b"WRLD", 0x0000003C): "wrld_003c",
     }
     target_rts = {rt for rt, _ in want_records}
-    raw_types_keep_compressed = {"cell_18aa2", "wrld_003c"}
+    raw_types_keep_compressed = {"cell_18aa2"}
 
     out: dict[str, tuple[int, int, int, bytes] | bytes] = {}
     esm = FALLOUT4_ESM_PATH.read_bytes()
@@ -1110,12 +1110,18 @@ def _clone_npc(
     return make_record(b"NPC_", new_fid, rebuild_subrecords(out), flags=0, fver=131, v2=0)
 
 
-def _clone_terminal(tpl_term: tuple[int, int, int, bytes], new_fid: int, term_data: dict) -> bytes:
+def _clone_terminal(
+    tpl_term: tuple[int, int, int, bytes],
+    new_fid: int,
+    term_data: dict,
+    nam0_banner: str = "HUBRIS COMICS & ASTRO-COSMOS R&D NETWORK (2077)",
+    wnam_sub: str = "- ORBIT-7 MAINFRAME -",
+) -> bytes:
     """Clona `TERM 0x00099CD0` soportando texto plano (0x08), submenú (0x04), retorno (0x05) y CTDA."""
     _fl, _fv, v2, body = tpl_term
     subs = parse_subrecords(body)
     strip_tags = {
-        b"EDID", b"VMAD", b"FULL", b"BTXT", b"ISIZ",
+        b"EDID", b"VMAD", b"NAM0", b"WNAM", b"FULL", b"BTXT", b"ISIZ",
         b"ITXT", b"ANAM", b"ITID", b"UNAM", b"RNAM", b"TNAM", b"CTDA",
     }
     out: list[tuple[bytes, bytes]] = []
@@ -1126,6 +1132,8 @@ def _clone_terminal(tpl_term: tuple[int, int, int, bytes], new_fid: int, term_da
         if tag == b"BSIZ":
             out.append((b"EDID", term_data["edid"].encode("utf-8") + b"\x00"))
             out.append((b"FULL", term_data["full"].encode("utf-8") + b"\x00"))
+            out.append((b"NAM0", nam0_banner.encode("utf-8") + b"\x00"))
+            out.append((b"WNAM", wnam_sub.encode("utf-8") + b"\x00"))
             out.append((b"BSIZ", struct.pack("<I", 1)))
             out.append((b"BTXT", term_data["header"].encode("utf-8") + b"\x00"))
             out.append((b"ISIZ", struct.pack("<I", len(entries))))
@@ -1373,6 +1381,8 @@ def build_orbita7_esp_grups(lang: str = "es") -> dict[bytes, bytes]:
             pa_subs_out.append((b"VMAD", append_vmad_script(sb, "HubrisOrbita7PAFrameScript")))
         elif tag == b"FULL":
             pa_subs_out.append((b"FULL", _t("Servoarmadura Astro-Cosmos", "Astro-Cosmos Power Armor").encode("utf-8") + b"\x00"))
+        elif tag == b"ATTX":
+            pa_subs_out.append((b"ATTX", _t("Entrar", "Enter").encode("utf-8") + b"\x00"))
         elif tag == b"COCT":
             pa_subs_out.append((b"COCT", struct.pack("<I", 1)))
         elif tag == b"CNTO":
@@ -1392,19 +1402,23 @@ def build_orbita7_esp_grups(lang: str = "es") -> dict[bytes, bytes]:
             bed_subs_out.append((b"EDID", b"FurnOrbita7DirectorBed\x00"))
         elif tag == b"FULL":
             bed_subs_out.append((b"FULL", _t("Cama de Descanso Órbita-7", "Orbit-7 Spacer Rest Bed").encode("utf-8") + b"\x00"))
+        elif tag == b"ATTX":
+            bed_subs_out.append((b"ATTX", _t("Dormir", "Sleep").encode("utf-8") + b"\x00"))
         else:
             bed_subs_out.append((tag, sb))
     rec_furn_bed = make_record(b"FURN", FID_FURN_DIRECTOR_BED, rebuild_subrecords(bed_subs_out), flags=bed_fl, fver=131, v2=bed_v2)
     grup_furn = make_grup(b"FURN", rec_furn_pa + rec_furn_bed)
 
     # 9. TERM (Terminales de pistas + jerarquía continua 0x01001500..0x01001514 ordenados por FormID)
+    term_nam0 = _t("RED DE I+D HUBRIS COMICS Y ASTRO-COSMOS (2077)", "HUBRIS COMICS & ASTRO-COSMOS R&D NETWORK (2077)")
+    term_wnam = _t("- CENTRAL ÓRBITA-7 -", "- ORBIT-7 MAINFRAME -")
     term_items: list[tuple[int, bytes]] = [
-        (FID_TERM_PROD_TV, _clone_terminal(tpl["term_desk"], FID_TERM_PROD_TV, data_mod.TERMINAL_PRODUCTION_TV)),  # type: ignore[arg-type]
-        (FID_TERM_ARTIE_LAB, _clone_terminal(tpl["term_desk"], FID_TERM_ARTIE_LAB, data_mod.TERMINAL_ARTIE_LAB)),  # type: ignore[arg-type]
+        (FID_TERM_PROD_TV, _clone_terminal(tpl["term_desk"], FID_TERM_PROD_TV, data_mod.TERMINAL_PRODUCTION_TV, term_nam0, term_wnam)),  # type: ignore[arg-type]
+        (FID_TERM_ARTIE_LAB, _clone_terminal(tpl["term_desk"], FID_TERM_ARTIE_LAB, data_mod.TERMINAL_ARTIE_LAB, term_nam0, term_wnam)),  # type: ignore[arg-type]
     ]
     for t_def in data_mod.EXAM_TERMINAL_DEFS:
         t_fid = int(t_def["fid"])
-        term_items.append((t_fid, _clone_terminal(tpl["term_desk"], t_fid, t_def)))  # type: ignore[arg-type]
+        term_items.append((t_fid, _clone_terminal(tpl["term_desk"], t_fid, t_def, term_nam0, term_wnam)))  # type: ignore[arg-type]
     term_items.sort(key=lambda x: x[0])
     grup_term = make_grup(b"TERM", b"".join(rec for _, rec in term_items))
 
@@ -2063,10 +2077,21 @@ def build_orbita7_esp_grups(lang: str = "es") -> dict[bytes, bytes]:
     ext_refs += _make_achr(0x01003032, FID_NPC_AUTOMATA_FH, (-87060.0, -5010.0, 6916.0, 0.0, 0.0, 0.0), flags=0x00000C00)
     ext_refs += _make_achr(0x01003033, FID_NPC_GUARDIAN_AJ, (-86912.0, -4710.0, 6916.0, 0.0, 0.0, PI), flags=0x00000C00)
 
+    wrld_fl, _wrld_fv, wrld_v2, wrld_body = tpl["wrld_003c"]  # type: ignore[misc]
+    wrld_subs_out: list[tuple[bytes, bytes]] = []
+    for wtag, wsb in parse_subrecords(wrld_body):
+        if wtag in (b"RNAM", b"OFST", b"CLSZ"):
+            continue
+        elif wtag == b"FULL":
+            wrld_subs_out.append((b"FULL", _t("La Commonwealth", "Commonwealth").encode("utf-8") + b"\x00"))
+        else:
+            wrld_subs_out.append((wtag, wsb))
+    wrld_rec = make_record(b"WRLD", 0x0000003C, rebuild_subrecords(wrld_subs_out), flags=wrld_fl, fver=131, v2=wrld_v2)
+
     w_g8 = make_grup(0x00018AA2, bytes(ext_refs), group_type=8)
     w_g6 = make_grup(0x00018AA2, w_g8, group_type=6)
     w_g1 = make_grup(0x0000003C, bytes(tpl["cell_18aa2"]) + w_g6, group_type=1)  # type: ignore[arg-type]
-    grup_wrld = make_grup(b"WRLD", bytes(tpl["wrld_003c"]) + w_g1, group_type=0)  # type: ignore[arg-type]
+    grup_wrld = make_grup(b"WRLD", wrld_rec + w_g1, group_type=0)
 
     def _make_ui_sndr(
         fid: int,

@@ -750,9 +750,7 @@ def build_vanilla_race_overrides(lang: str = "es") -> bytes:
                     new_rb = (
                         bytes(clean_prefix)
                         + extra_blocks
-                        + rb[first_sub_off:last_sraf_end]
-                        + extra_blocks
-                        + rb[last_sraf_end:]
+                        + rb[first_sub_off:]
                     )
                     out_records += make_record(b"RACE", fid, new_rb, fl)
                 p += 24 + rds

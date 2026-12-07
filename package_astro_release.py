@@ -2,18 +2,18 @@
 # -*- coding: utf-8 -*-
 r"""
 Builder, Packager & Official Binary QA Suite for:
-  Project Astro-Cosmos — Fly Over the Commonwealth (AeroArmorMod.esp v1.0.0)
+  Project Astro-Cosmos — Fly Over the Commonwealth (AeroArmorMod.esp v1.0.2)
 
 Packages standalone English (`build_en/`) and Spanish (`build_es/`) builds with:
   - AeroArmorMod.esp (HEDR v1.00, Fallout4.esm master only)
   - AeroArmorMod - Main.ba2 (BTDX v1 GNRL: 1,118 files — meshes, HKX, AnimTextData, BGSM, PEX/PSC, FUZ, WAV)
   - AeroArmorMod - Textures.ba2 (BTDX v1 DX10: 90 DDS textures incl. localized EN/ES Orbita-7 art)
 And produces Vortex/MO2-ready archives in `release_nexus/`:
-  - ProjectAstroCosmos_EN_v1.0.0.zip
-  - ProyectoAstroCosmos_ES_v1.0.0.zip
+  - ProjectAstroCosmos_EN_v1.0.2.zip
+  - ProyectoAstroCosmos_ES_v1.0.2.zip
 
 Runs full verification including:
-  - ESP header + FormID asset path resolution against BA2 manifests
+  - ESP header + WRLD/lstring regression guards + FormID asset path resolution against BA2 manifests
   - Bethesda official `Archive2.exe -extract` validation on all 4 .ba2 archives
   - Strict forbidden-extension audit inside both .zip packages
 """
@@ -38,7 +38,7 @@ ZLIB_EXTS = {"nif", "bgsm", "bgem", "hkx", "txt", "ssf"}
 FORBIDDEN_ZIP_EXTS = {".exe", ".dll", ".bat", ".cmd", ".ps1", ".vbs", ".scr", ".com", ".pyc"}
 
 README_EN_TXT = """===============================================================================
-PROJECT ASTRO-COSMOS — Fly Over the Commonwealth (v1.0.0 — English Standalone)
+PROJECT ASTRO-COSMOS — Fly Over the Commonwealth (v1.0.2 — English Standalone)
 The Hubris Legacy: True 3D Free Flight, Custom 3D Suits & Studio Orbit-7 Quest
 ===============================================================================
 
@@ -75,6 +75,19 @@ voiced Hubris Comics expansion into Fallout 4:
 - Native compatibility with BOTH Fallout 4 1.10.163 (Pre-Next-Gen / GOG) AND
   1.10.980+ (Next-Gen / Anniversary Edition): compiled with HEDR v1.00 and
   BTDX Version 1 BA2 archives (GNRL v1 & DX10 v1).
+- v1.0.2 HOTFIX (CRITICAL STARTUP CTD & DX10 BA2 COMPLIANCE):
+  * Fixed a critical startup CTD (0xC0000005 before the main menu) caused by 38
+    2048x2048 BC5 normal/specular textures in AeroArmorMod - Textures.ba2 having
+    5 DX10 mip chunks instead of Bethesda Archive2's strict 4-chunk cap
+    (max_nch = 4, chunks 0, 1, 2 + tail 3..N while keeping BTDX v1).
+- v1.0.1 HOTFIX & HEAVY LOAD-ORDER NOTE (200+ MODS):
+  * Fixed Commonwealth (WRLD 0x0000003C) plugin override header by stripping
+    vanilla OFST/RNAM tables and converting WRLD/FURN/TERM localized string IDs
+    to direct C-strings for safe loading anywhere in heavy mod lists.
+  * If you run hundreds of mods and crash before the main menu, check Fallout 4's
+    hardcoded ~255 BA2 archive cap (Main + Textures) and 254 full-ESP cap: enable
+    ArchiveLimit = true in Buffout 4 / Buffout 4 NG (or unpack the 2 BA2s), and
+    do NOT manually flag AeroArmorMod.esp as ESL without compacting FormIDs.
 
 3. INSTALLATION (VORTEX / MOD ORGANIZER 2 OR MANUAL)
 -----------------------------------------------------
@@ -96,11 +109,11 @@ allowed freely with attribution).
 """
 
 README_ES_TXT = """===============================================================================
-PROYECTO ASTRO-COSMOS — Vuela sobre la Commonwealth (v1.0.0 — Español Autónomo)
+PROYECTO ASTRO-COSMOS — Vuela sobre la Commonwealth (v1.0.2 — Español Autónomo)
 El Legado de Hubris: Vuelo Libre 3D Real, Equipo 3D Propio y Estudio Órbita-7
 ===============================================================================
 
-1. ¿QUÉ INCLUYE ESTA EDICIÓN AUTÓNOMA v1.0.0 EN ESPAÑOL?
+1. ¿QUÉ INCLUYE ESTA EDICIÓN AUTÓNOMA v1.0.1 EN ESPAÑOL?
 --------------------------------------------------------
 Proyecto Astro-Cosmos (AeroArmorMod.esp) añade un sistema real de vuelo libre en
 3D y una expansión narrativa completa inspirada en el Capitán Cosmos:
@@ -132,6 +145,19 @@ Proyecto Astro-Cosmos (AeroArmorMod.esp) añade un sistema real de vuelo libre e
 - Compatible nativamente con Fallout 4 1.10.163 (GOG / Pre-Next-Gen) Y con
   1.10.980+ (Next-Gen / Anniversary Edition): cabecera HEDR v1.00 y archivos
   BA2 versión 1 (GNRL v1 y DX10 v1).
+- HOTFIX v1.0.2 (CORRECCIÓN CRÍTICA DE CIERRE EN ARRANQUE DX10 BA2):
+  * Corregido un cierre inesperado en arranque (0xC0000005 antes del menú
+    principal) provocado por 38 texturas normales/especulares 2048x2048 BC5 en
+    AeroArmorMod - Textures.ba2 empaquetadas con 5 chunks DX10 en lugar del
+    máximo estricto de 4 chunks de Archive2 (max_nch = 4 manteniendo BTDX v1).
+- NOTA v1.0.1 PARA LISTAS CON CIENTOS DE MODS:
+  * Corregida la cabecera de Commonwealth (WRLD 0x0000003C) eliminando tablas
+    OFST/RNAM heredadas de Fallout4.esm y convirtiendo los lstrings de
+    WRLD/FURN/TERM a cadenas C directas.
+  * Si usas cientos de mods y el juego se cierra antes del menú principal,
+    comprueba el límite de ~255 archivos .ba2 del motor (activa
+    ArchiveLimit = true en Buffout 4 / Buffout 4 NG o descomprime los 2 BA2)
+    y no marques AeroArmorMod.esp como ESL sin compactar sus FormIDs.
 
 3. INSTALACIÓN (VORTEX / MOD ORGANIZER 2 O MANUAL)
 ---------------------------------------------------
@@ -350,7 +376,7 @@ def _parse_dds_for_dx10(arc_bs: str, dds_path: pathlib.Path) -> tuple[str, int, 
     tail_off = 0
     tail_sz = 0
     for m, m_off, m_sz in mip_spans:
-        if m_sz >= 65536 and m < mips - 1:
+        if m_sz >= 65536 and m < mips - 1 and len(cdefs) < 3:
             cdefs.append((m_off, m_sz, m, m))
         else:
             if tail_start is None:
@@ -359,6 +385,7 @@ def _parse_dds_for_dx10(arc_bs: str, dds_path: pathlib.Path) -> tuple[str, int, 
             tail_sz += m_sz
     if tail_start is not None:
         cdefs.append((tail_off, tail_sz, tail_start, mips - 1))
+    assert 1 <= len(cdefs) <= 4, f"Unexpected DX10 chunk count {len(cdefs)} for {arc_bs}"
 
     return (arc_bs, w0, h0, mips, dxgi_fmt, cdefs, payload)
 
@@ -473,6 +500,69 @@ def audit_esp_against_ba2(esp_path: pathlib.Path, main_keys: set[str], tex_keys:
             missing.append(low)
 
     assert not missing, f"ESP references assets missing from BA2s: {missing}"
+
+    # Regression guards: WRLD 0x0000003C must have no OFST/RNAM and no 4-byte binary lstring leaks in WRLD/FURN/TERM
+    wrld_checked = False
+    lstring_tags_by_rec = {
+        b"WRLD": {b"FULL"},
+        b"FURN": {b"FULL", b"ATTX"},
+        b"TERM": {b"FULL", b"NAM0", b"WNAM", b"BTXT", b"ITXT", b"UNAM", b"RNAM"},
+    }
+
+    def _walk_records(start: int, stop: int) -> None:
+        nonlocal wrld_checked
+        p = start
+        while p < stop:
+            rt = data[p : p + 4]
+            if rt == b"GRUP":
+                gsz = struct.unpack_from("<I", data, p + 4)[0]
+                _walk_records(p + 24, p + gsz)
+                p += gsz
+            else:
+                dsz, fl, fid = struct.unpack_from("<III", data, p + 4)
+                if rt != b"TES4":
+                    payload = data[p + 24 : p + 24 + dsz]
+                    if fl & 0x00040000:
+                        payload = zlib.decompress(payload[4:])
+                    subs: list[tuple[bytes, bytes]] = []
+                    sp = 0
+                    xxxx_sz: int | None = None
+                    while sp < len(payload):
+                        st = payload[sp : sp + 4]
+                        ssz = struct.unpack_from("<H", payload, sp + 4)[0]
+                        sp += 6
+                        if st == b"XXXX":
+                            xxxx_sz = struct.unpack_from("<I", payload, sp)[0]
+                            sp += ssz
+                            continue
+                        if xxxx_sz is not None:
+                            ssz = xxxx_sz
+                            xxxx_sz = None
+                        subs.append((st, payload[sp : sp + ssz]))
+                        sp += ssz
+                    if rt == b"WRLD" and fid == 0x0000003C:
+                        wrld_checked = True
+                        tags = [st for st, _ in subs]
+                        assert b"OFST" not in tags, f"WRLD 0x3c contains OFST subrecord in {esp_path}"
+                        assert b"CLSZ" not in tags, f"WRLD 0x3c contains CLSZ subrecord in {esp_path}"
+                        assert b"RNAM" not in tags, f"WRLD 0x3c contains RNAM subrecords in {esp_path}"
+                        assert len(subs) == 20, f"Expected 20 WRLD 0x3c subrecords, got {len(subs)} in {esp_path}"
+                        full_val = next(sd for st, sd in subs if st == b"FULL")
+                        assert full_val in (b"Commonwealth\x00", b"La Commonwealth\x00"), f"Unexpected WRLD FULL: {full_val!r}"
+                    if rt in lstring_tags_by_rec:
+                        check_tags = lstring_tags_by_rec[rt]
+                        for st, sd in subs:
+                            if st in check_tags:
+                                assert len(sd) > 0 and sd.endswith(b"\x00"), (
+                                    f"Non-C-string {rt.decode()} {hex(fid)} {st.decode()}: {sd!r}"
+                                )
+                                assert not (len(sd) == 4 and any(b < 32 and b != 0 for b in sd[:-1])), (
+                                    f"Leaked 4-byte lstring ID in {rt.decode()} {hex(fid)} {st.decode()}: {sd!r}"
+                                )
+                p += 24 + dsz
+
+    _walk_records(0, len(data))
+    assert wrld_checked, f"WRLD 0x0000003C not found in {esp_path}"
     return {"hedr": hedr, "items": items, "masters": masters, "custom_paths_checked": checked, "size": len(data)}
 
 
@@ -558,9 +648,9 @@ def build_edition(lang: str, zip_name: str, readme_filename: str, readme_body: s
 
 
 def main() -> None:
-    print("=== Packaging Project Astro-Cosmos v1.0.0 (EN & ES Standalone Editions) ===\n")
-    build_edition("en", "ProjectAstroCosmos_EN_v1.0.0.zip", "README_EN.txt", README_EN_TXT)
-    build_edition("es", "ProyectoAstroCosmos_ES_v1.0.0.zip", "LEEME_ES.txt", README_ES_TXT)
+    print("=== Packaging Project Astro-Cosmos v1.0.2 (EN & ES Standalone Editions) ===\n")
+    build_edition("en", "ProjectAstroCosmos_EN_v1.0.2.zip", "README_EN.txt", README_EN_TXT)
+    build_edition("es", "ProyectoAstroCosmos_ES_v1.0.2.zip", "LEEME_ES.txt", README_ES_TXT)
     print(f"\n[DONE] Both Nexus/GitHub archives ready in: {RELEASE_NEXUS_DIR}")
 
 

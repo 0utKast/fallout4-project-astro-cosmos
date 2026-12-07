@@ -3,6 +3,7 @@ build_en/
 build_es/
 release_nexus/*.zip
 release_nexus/upload_state.json
+comic/
 
 # Python / OS / Env artifacts
 __pycache__/
