@@ -13,8 +13,8 @@
 
 > **🌍 Language Navigation & Direct Downloads / Navegación y Descarga Directa:**
 > - 🎬 **[Watch Official Trailer on YouTube / Ver Tráiler Oficial en YouTube (`youtu.be/uGDSPndAUIA`)](https://youtu.be/uGDSPndAUIA)**
-> - 🎓 **[Full 90-Min Modding Engineering Course — How This Mod Was Built (YouTube 4K EN)](https://youtu.be/a358U4HAPYs)** · **[ES (`01:49:45`)](https://www.youtube.com/watch?v=_qSFQ8TPaao)** · **[14 Interactive Web Labs](https://0utkast.github.io/fallout-modding-course/)** · **[Nexus Mods Course #111508](https://www.nexusmods.com/fallout4/mods/111508)**
-> - 📦 **[Download on Nexus Mods (`#111507` — Vortex / MO2 / Manual)](https://www.nexusmods.com/fallout4/mods/111507)** · **[GitHub Releases (`v1.0.2` — EN & ES)](https://github.com/0utKast/fallout4-project-astro-cosmos/releases)** · 🌐 **[Portal — 0utkast.github.io](https://0utkast.github.io/)**
+> - 🎓 **[Full 90-Min Modding Engineering Course — How This Mod Was Built (YouTube 4K EN)](https://youtu.be/a358U4HAPYs)** · **[ES (`01:49:45`)](https://www.youtube.com/watch?v=_qSFQ8TPaao)** · **[14 Interactive Web Labs](https://videotutoriales.com/fallout-modding-course/)** · **[Nexus Mods Course #111508](https://www.nexusmods.com/fallout4/mods/111508)**
+> - 📦 **[Download on Nexus Mods (`#111507` — Vortex / MO2 / Manual)](https://www.nexusmods.com/fallout4/mods/111507)** · **[GitHub Releases (`v1.0.2` — EN & ES)](https://github.com/0utKast/fallout4-project-astro-cosmos/releases)** · 🌐 **[Portal — videotutoriales.com](https://videotutoriales.com/)**
 >   - 🇺🇸 `ProjectAstroCosmos_EN_v1.0.2.zip` *(100% Pure English Standalone Edition for Vortex / MO2 / Manual)*
 >   - 🇪🇸 `ProyectoAstroCosmos_ES_v1.0.2.zip` *(Edición 100% en Español para Vortex / MO2 / Manual)*
 > - 🇺🇸 **[English Documentation (Flight Engine, Arsenal, Orbit-7 Quest & Installation)](#english-documentation)**
