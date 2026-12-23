@@ -1949,7 +1949,7 @@ def build_cosmic_rad_shield_grups(
         "02000000000000000000000000000000000000000000ffff0000000000000000"
         "0000000000000000000000000000000000000000000000000000000000000000"
         "00000000ea020000000000000000000000000000000000000000000000000000"
-        "0000000000000000000000000000803f00000000000000000000000000000000"
+        "000000000000000000000000000000000000803f000000000000000000000000"
         "000000000000000000000000010000000000000000000000"
     )
     assert len(mgef_data) == 152
@@ -2471,6 +2471,14 @@ def main(lang: str = "es"):
     release_esp = os.path.join(release_dir, "AeroArmorMod.esp")
     with open(release_esp, "wb") as f:
         f.write(final_esp)
+    import sys as _sys
+    _ws_root = os.path.dirname(os.path.abspath(__file__))
+    if _ws_root not in _sys.path:
+        _sys.path.insert(0, _ws_root)
+    from fo4_esp_sanitizer import sanitize_esp as _sanitize_esp
+    _san_stats = _sanitize_esp(release_esp)
+    print(f"[Sanitizer] AeroArmorMod.esp ({lang_norm.upper()}): {_san_stats}")
+    final_esp = open(release_esp, "rb").read()
     with open(WORKSPACE_ESP, "wb") as f:
         f.write(final_esp)
 

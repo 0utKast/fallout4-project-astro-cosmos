@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 r"""
 Builder, Packager & Official Binary QA Suite for:
-  Project Astro-Cosmos — Fly Over the Commonwealth (AeroArmorMod.esp v1.0.2)
+  Project Astro-Cosmos — Fly Over the Commonwealth (AeroArmorMod.esp v1.0.3)
 
 Packages standalone English (`build_en/`) and Spanish (`build_es/`) builds with:
   - AeroArmorMod.esp (HEDR v1.00, Fallout4.esm master only)
@@ -38,7 +38,7 @@ ZLIB_EXTS = {"nif", "bgsm", "bgem", "hkx", "txt", "ssf"}
 FORBIDDEN_ZIP_EXTS = {".exe", ".dll", ".bat", ".cmd", ".ps1", ".vbs", ".scr", ".com", ".pyc"}
 
 README_EN_TXT = """===============================================================================
-PROJECT ASTRO-COSMOS — Fly Over the Commonwealth (v1.0.2 — English Standalone)
+PROJECT ASTRO-COSMOS — Fly Over the Commonwealth (v1.0.3 — English Standalone)
 The Hubris Legacy: True 3D Free Flight, Custom 3D Suits & Studio Orbit-7 Quest
 ===============================================================================
 
@@ -102,6 +102,7 @@ the secret hatch right outside the main entrance to begin.
 4. OPEN PERMISSIONS & CREDITS (MIT LICENSE)
 --------------------------------------------
 Author: 0utKast (https://github.com/0utKast/fallout4-project-astro-cosmos)
+Central Portal & Releases: https://videotutoriales.com/
 Base Engine & Captain Cosmos Lore: Bethesda Game Studios (Fallout4.esm)
 100% Free & Open Permissions (modification, asset use, and redistribution
 allowed freely with attribution).
@@ -109,7 +110,7 @@ allowed freely with attribution).
 """
 
 README_ES_TXT = """===============================================================================
-PROYECTO ASTRO-COSMOS — Vuela sobre la Commonwealth (v1.0.2 — Español Autónomo)
+PROYECTO ASTRO-COSMOS — Vuela sobre la Commonwealth (v1.0.3 — Español Autónomo)
 El Legado de Hubris: Vuelo Libre 3D Real, Equipo 3D Propio y Estudio Órbita-7
 ===============================================================================
 
@@ -172,6 +173,7 @@ por la escotilla secreta junto a la entrada para empezar.
 4. PERMISOS 100% ABIERTOS Y CRÉDITOS (LICENCIA MIT)
 ---------------------------------------------------
 Autor: 0utKast (https://github.com/0utKast/fallout4-project-astro-cosmos)
+Portal Central y Lanzamientos: https://videotutoriales.com/
 Motor Base y Lore Capitán Cosmos: Bethesda Game Studios (Fallout4.esm)
 100% Gratuito y de Permisos Abiertos (modificación, uso de activos y
 redistribución libres citando al autor original).
@@ -648,9 +650,9 @@ def build_edition(lang: str, zip_name: str, readme_filename: str, readme_body: s
 
 
 def main() -> None:
-    print("=== Packaging Project Astro-Cosmos v1.0.2 (EN & ES Standalone Editions) ===\n")
-    build_edition("en", "ProjectAstroCosmos_EN_v1.0.2.zip", "README_EN.txt", README_EN_TXT)
-    build_edition("es", "ProyectoAstroCosmos_ES_v1.0.2.zip", "LEEME_ES.txt", README_ES_TXT)
+    print("=== Packaging Project Astro-Cosmos v1.0.3 (EN & ES Standalone Editions) ===\n")
+    build_edition("en", "ProjectAstroCosmos_EN_v1.0.3.zip", "README_EN.txt", README_EN_TXT)
+    build_edition("es", "ProyectoAstroCosmos_ES_v1.0.3.zip", "LEEME_ES.txt", README_ES_TXT)
     print(f"\n[DONE] Both Nexus/GitHub archives ready in: {RELEASE_NEXUS_DIR}")
 
 

@@ -1190,7 +1190,7 @@ def _make_simple_stat(fid: int, edid: str, nif_path: str, obnd: tuple[int, int, 
         subrec_cstr(b"EDID", edid)
         + subrec(b"OBND", struct.pack("<6h", *obnd))
         + subrec_cstr(b"MODL", nif_path)
-        + subrec(b"DNAM", struct.pack("<fI", 90.0, 0x00000017))
+        + subrec(b"DNAM", struct.pack("<fI", 90.0, 0x00000000))
     )
     return make_record(b"STAT", fid, body, flags=0, fver=131, v2=0)
 
@@ -1459,9 +1459,8 @@ def build_orbita7_esp_grups(lang: str = "es") -> dict[bytes, bytes]:
             + subrec_cstr(b"FULL", full_name)
             + subrec_cstr(b"MODL", r"SetDressing\Office\FolderPapers02.nif")
             + subrec_cstr(b"DESC", desc_txt)
-            + subrec(b"DATA", struct.pack("<B3sIf", 0, b"\x00\x00\x00", 25, 0.2))
+            + subrec(b"DATA", struct.pack("<If", 25, 0.2))
             + subrec(b"DNAM", b"\x00" * 13)
-            + subrec(b"INAM", struct.pack("<I", 0))
         )
         return make_record(b"BOOK", fid, book_body, fver=131)
 
